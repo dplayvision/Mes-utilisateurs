@@ -842,6 +842,16 @@ body { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
 
             </div>
 
+            <button
+                type="button"
+                id="restartDateButton"
+                class="secondary hidden"
+                style="width:100%;margin-top:10px;"
+                onclick="restartAccessFromToday()"
+            >
+                🔄 Repartir d'aujourd'hui
+            </button>
+
             <div
                 class="dateInfo"
                 id="startDateInfo"
@@ -1132,6 +1142,23 @@ let editIndex = -1;
 
 let currentPhoto = "";
 
+// Indique qu’un accès existant doit repartir de la date du jour.
+let restartDateForEdit = false;
+
+function restartAccessFromToday(){
+
+    if(editIndex < 0 || !accounts[editIndex]){
+        return;
+    }
+
+    restartDateForEdit = true;
+
+    document.getElementById("restartDateButton").textContent =
+        "✅ Début réinitialisé à aujourd'hui";
+
+    updateDatePreview();
+}
+
 
 /* =========================
    CHARGEMENT
@@ -1401,6 +1428,13 @@ function clearForm(){
         .add("hidden");
 
     currentPhoto = "";
+    restartDateForEdit = false;
+
+    document.getElementById("restartDateButton")
+        .classList.add("hidden");
+
+    document.getElementById("restartDateButton").textContent =
+        "🔄 Repartir d'aujourd'hui";
 
     document
         .getElementById("photoContainer")
@@ -1920,7 +1954,7 @@ function updateDatePreview(){
 
     let startDate;
 
-    if(editIndex === -1){
+    if(editIndex === -1 || restartDateForEdit){
 
         startDate =
             new Date();
@@ -2120,6 +2154,12 @@ function saveAccount(){
         account.duration =
             duration;
 
+        if(restartDateForEdit){
+            account.startDate = new Date().toISOString();
+            account.reminderDone = false;
+            account.reminderDoneAt = "";
+        }
+
         account.isApplication =
             isApplication;
 
@@ -2174,6 +2214,13 @@ function editAccount(index){
     }
 
     editIndex = index;
+    restartDateForEdit = false;
+
+    document.getElementById("restartDateButton")
+        .classList.remove("hidden");
+
+    document.getElementById("restartDateButton").textContent =
+        "🔄 Repartir d'aujourd'hui";
 
     document
         .getElementById("formTitle")
